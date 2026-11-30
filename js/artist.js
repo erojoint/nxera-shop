@@ -1,7 +1,7 @@
 // js/artist.js
 // NXERA Artist Portal: sign in, password change, artworks and profile
 
-import { supabase, linkType, thumbUrl, thumbPath, formatPrice, formatSize } from './client.js';
+import { supabase, emailLink, linkType, thumbUrl, thumbPath, formatPrice, formatSize } from './client.js';
 import { BUCKET } from './config.js';
 
 const app = document.getElementById('app');
@@ -572,4 +572,23 @@ async function loadArtists() {
 
 /* ================= start ================= */
 
-route();
+async function start() {
+  if (emailLink.tokenHash || emailLink.error) {
+    let failed = Boolean(emailLink.error);
+    if (emailLink.tokenHash) {
+      const { error } = await supabase.auth.verifyOtp({
+        token_hash: emailLink.tokenHash,
+        type: emailLink.type,
+      });
+      failed = Boolean(error);
+    }
+    history.replaceState(null, '', location.pathname); // clean the address bar
+    if (failed) {
+      recovering = false;
+      toast('This link has expired or was already used. Use “Forgot your password?” or ask the gallery for a new invitation.', true);
+    }
+  }
+  route();
+}
+
+start();
