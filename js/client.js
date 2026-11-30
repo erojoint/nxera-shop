@@ -4,6 +4,10 @@
 import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
 import { SUPABASE_URL, SUPABASE_KEY, BUCKET } from './config.js';
 
+// Which kind of email link opened this page ('invite', 'recovery'…).
+// Read it before Supabase signs the user in and clears it from the address bar.
+export const linkType = new URLSearchParams(location.hash.slice(1)).get('type');
+
 export const supabase = createClient(SUPABASE_URL, SUPABASE_KEY);
 
 // Every image is stored twice: "<name>.jpg" (large) and "<name>_thumb.jpg" (small)

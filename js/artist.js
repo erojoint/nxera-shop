@@ -1,7 +1,7 @@
 // js/artist.js
 // NXERA Artist Portal: sign in, password change, artworks and profile
 
-import { supabase, thumbUrl, thumbPath, formatPrice, formatSize } from './client.js';
+import { supabase, linkType, thumbUrl, thumbPath, formatPrice, formatSize } from './client.js';
 import { BUCKET } from './config.js';
 
 const app = document.getElementById('app');
@@ -22,7 +22,7 @@ const STATUS_LABEL = {
 
 let user = null;
 let profile = null;
-let recovering = false; // true after opening a password-reset link
+let recovering = linkType === 'recovery'; // true after opening a password-reset link
 let routeSeq = 0;
 
 /* ================= helpers ================= */
@@ -81,10 +81,12 @@ async function route() {
 
   if (recovering || profile.must_change_password) {
     nav.hidden = true;
-    return showSetPassword({
-      forced: true,
-      message: recovering ? 'Choose a new password for your account.' : undefined,
-    });
+    const message = recovering
+      ? 'Choose a new password for your account.'
+      : linkType === 'invite'
+        ? 'Welcome to NXERA. Choose a password to activate your account.'
+        : undefined; // default: replace your temporary password
+    return showSetPassword({ forced: true, message });
   }
 
   nav.hidden = false;
