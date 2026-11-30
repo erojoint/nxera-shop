@@ -1,0 +1,168 @@
+<!-- artist/index.html -->
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>Artist Portal · NXERA Art Gallery</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500&family=Inter:wght@400;500;600&display=swap">
+  <link rel="stylesheet" href="../css/style.css">
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="https://www.nxeraartgallery.com">NXERA<span>Artist Portal</span></a>
+    <nav id="nav" hidden>
+      <button class="link" data-go="works">My artworks</button>
+      <button class="link" data-go="profile">My profile</button>
+      <button class="link" id="signout">Sign out</button>
+    </nav>
+  </header>
+
+  <main id="app">
+    <p class="loading">Loading…</p>
+  </main>
+
+  <footer class="site-foot">
+    Questions? Email <a href="mailto:info@nxeraartgallery.com">info@nxeraartgallery.com</a>
+  </footer>
+
+  <div id="toast" role="status" aria-live="polite"></div>
+
+  <!-- ============ VIEWS ============ -->
+
+  <template id="tpl-signin">
+    <section class="card narrow">
+      <h1>Artist sign in</h1>
+      <p class="muted">For artists exhibiting with NXERA. Use the email and password the gallery sent you.</p>
+      <form id="f-signin">
+        <label>Email <input type="email" name="email" required autocomplete="username"></label>
+        <label>Password <input type="password" name="password" required autocomplete="current-password"></label>
+        <button class="btn" type="submit">Sign in</button>
+      </form>
+      <button class="link small" id="to-forgot" type="button">Forgot your password?</button>
+    </section>
+  </template>
+
+  <template id="tpl-forgot">
+    <section class="card narrow">
+      <h1>Reset password</h1>
+      <p class="muted">Enter your email and we'll send you a link to choose a new password.</p>
+      <form id="f-forgot">
+        <label>Email <input type="email" name="email" required autocomplete="username"></label>
+        <button class="btn" type="submit">Send reset link</button>
+      </form>
+      <button class="link small" id="to-signin" type="button">Back to sign in</button>
+    </section>
+  </template>
+
+  <template id="tpl-setpw">
+    <section class="card narrow">
+      <h1>Choose your password</h1>
+      <p class="muted" id="setpw-msg">Welcome to NXERA. Please replace your temporary password before you continue.</p>
+      <form id="f-setpw">
+        <label>New password <input type="password" name="pw" minlength="8" required autocomplete="new-password"></label>
+        <label>Repeat new password <input type="password" name="pw2" minlength="8" required autocomplete="new-password"></label>
+        <button class="btn" type="submit">Save password</button>
+      </form>
+      <button class="link small" id="setpw-cancel" type="button">Cancel</button>
+      <button class="link small" id="setpw-signout" type="button">Sign out</button>
+    </section>
+  </template>
+
+  <template id="tpl-works">
+    <section>
+      <div class="row-between">
+        <div>
+          <h1>My artworks</h1>
+          <p class="muted" id="hello"></p>
+        </div>
+        <button class="btn" id="new-work" type="button">+ Add artwork</button>
+      </div>
+      <p class="legend muted small">The gallery reviews every artwork before it appears in the shop. Click an artwork to edit it.</p>
+      <div id="grid" class="grid"></div>
+      <p id="empty" class="muted" hidden>No artworks yet. Click “Add artwork” to upload your first piece.</p>
+    </section>
+  </template>
+
+  <template id="tpl-card">
+    <article class="work" tabindex="0" role="button">
+      <div class="thumb"></div>
+      <div class="work-body">
+        <span class="badge"></span>
+        <h3></h3>
+        <p class="meta"></p>
+        <p class="price"></p>
+      </div>
+    </article>
+  </template>
+
+  <template id="tpl-editor">
+    <section class="card">
+      <button class="link small back" id="back" type="button">← Back to my artworks</button>
+      <h1 id="ed-title">Add artwork</h1>
+      <p class="notice" id="ed-notice" hidden></p>
+      <form id="f-work">
+        <fieldset>
+          <legend>Images</legend>
+          <p class="muted small">JPG, PNG or WebP, up to 8 images. The first image is the cover. Large photos are resized automatically.</p>
+          <div id="img-list" class="img-list"></div>
+          <label class="btn ghost file" id="add-img">Add images
+            <input type="file" id="img-input" accept="image/jpeg,image/png,image/webp" multiple hidden>
+          </label>
+        </fieldset>
+
+        <label>Title * <input name="title" required maxlength="200"></label>
+        <div class="cols">
+          <label>Year <input name="year" type="number" min="1800" max="2100" inputmode="numeric"></label>
+          <label>Medium <input name="medium" maxlength="200" placeholder="Oil on canvas"></label>
+        </div>
+        <div class="cols four">
+          <label>Height <input name="height" type="number" step="0.01" min="0" inputmode="decimal"></label>
+          <label>Width <input name="width" type="number" step="0.01" min="0" inputmode="decimal"></label>
+          <label>Depth <input name="depth" type="number" step="0.01" min="0" inputmode="decimal"></label>
+          <label>Unit
+            <select name="unit">
+              <option value="in">in</option>
+              <option value="cm">cm</option>
+            </select>
+          </label>
+        </div>
+        <label>Description / artist statement <textarea name="description" rows="6" maxlength="5000"></textarea></label>
+        <label>Price (USD) <input name="price" type="number" step="0.01" min="0" inputmode="decimal" placeholder="Leave empty to show “Price on request”"></label>
+
+        <div class="actions" id="ed-actions">
+          <button class="btn" type="submit" data-status="pending">Submit for review</button>
+          <button class="btn ghost" type="submit" data-status="draft">Save as draft</button>
+          <span class="spacer"></span>
+          <button class="btn ghost" type="button" id="withdraw" hidden>Withdraw from shop</button>
+          <button class="btn danger" type="button" id="delete" hidden>Delete</button>
+        </div>
+      </form>
+    </section>
+  </template>
+
+  <template id="tpl-profile">
+    <section class="card">
+      <h1>My profile</h1>
+      <p class="muted">This appears on your artist page in the NXERA shop.</p>
+      <form id="f-profile">
+        <label>Artist name * <input name="display_name" required maxlength="120"></label>
+        <label>Bio <textarea name="bio" rows="6" maxlength="3000"></textarea></label>
+        <div class="cols even">
+          <label>Website <input name="website" type="url" placeholder="https://"></label>
+          <label>Instagram <input name="instagram" maxlength="60" placeholder="@yourname"></label>
+        </div>
+        <button class="btn" type="submit">Save profile</button>
+      </form>
+      <hr>
+      <h2>Password</h2>
+      <button class="btn ghost" id="change-pw" type="button">Change password</button>
+    </section>
+  </template>
+
+  <script type="module" src="../js/artist.js"></script>
+</body>
+</html>
