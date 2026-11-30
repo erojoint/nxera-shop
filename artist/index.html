@@ -17,6 +17,7 @@
     <nav id="nav" hidden>
       <button class="link" data-go="works">My artworks</button>
       <button class="link" data-go="profile">My profile</button>
+      <button class="link" data-go="artists" id="nav-artists" hidden>Artists</button>
       <button class="link" id="signout">Sign out</button>
     </nav>
   </header>
@@ -160,6 +161,34 @@
       <hr>
       <h2>Password</h2>
       <button class="btn ghost" id="change-pw" type="button">Change password</button>
+    </section>
+  </template>
+
+  <template id="tpl-artists">
+    <section>
+      <h1>Artists</h1>
+      <p class="muted">Each artist gets an email from NXERA Art Gallery with a link to activate their account.</p>
+
+      <form id="f-invite" class="card invite">
+        <h2>Invite an artist</h2>
+        <div class="cols even">
+          <label>Artist name * <input name="name" required maxlength="120" placeholder="John Doe" autocomplete="off"></label>
+          <label>Email * <input name="email" type="email" required autocomplete="off"></label>
+        </div>
+        <label>Phone (optional, private) <input name="phone" type="tel" placeholder="+1 212 555 0100" autocomplete="off"></label>
+        <button class="btn" type="submit">Send invitation</button>
+      </form>
+
+      <h2>All artists</h2>
+      <div class="table-wrap">
+        <table class="table">
+          <thead>
+            <tr><th>Name</th><th>Account</th><th>Live</th><th>Awaiting review</th><th>Added</th></tr>
+          </thead>
+          <tbody id="artist-rows"></tbody>
+        </table>
+      </div>
+      <p id="no-artists" class="muted" hidden>No artists yet.</p>
     </section>
   </template>
 

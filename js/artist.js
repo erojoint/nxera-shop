@@ -90,6 +90,7 @@ async function route() {
   }
 
   nav.hidden = false;
+  document.getElementById('nav-artists').hidden = profile.role !== 'admin';
   showWorks();
 }
 
@@ -110,6 +111,7 @@ nav.addEventListener('click', e => {
   if (btn.id === 'signout') return signOut();
   if (btn.dataset.go === 'works') return showWorks();
   if (btn.dataset.go === 'profile') return showProfile();
+  if (btn.dataset.go === 'artists') return showArtists();
 });
 
 async function signOut() {
@@ -484,6 +486,88 @@ function showProfile() {
     profile = { ...profile, ...row };
     toast('Profile saved.');
   });
+}
+
+/* ================= admin: artists ================= */
+
+async function functionError(error) {
+  try {
+    const body = await error.context.json();
+    if (body?.error) return body.error;
+  } catch {
+    /* no JSON body */
+  }
+  return error.message || 'Something went wrong. Please try again.';
+}
+
+function showArtists() {
+  if (profile?.role !== 'admin') return showWorks();
+  show('tpl-artists');
+  const f = $('#f-invite');
+
+  f.addEventListener('submit', async e => {
+    e.preventDefault();
+    const body = {
+      name: f.elements.name.value.trim(),
+      email: f.elements.email.value.trim(),
+      phone: f.elements.phone.value.trim(),
+    };
+    const btn = f.querySelector('button[type="submit"]');
+    setBusy(f, true);
+    btn.textContent = 'Sending…';
+    const { data, error } = await supabase.functions.invoke('invite-artist', { body });
+    btn.textContent = 'Send invitation';
+    setBusy(f, false);
+
+    if (error) return toast(await functionError(error), true);
+    f.reset();
+    if (data?.warning) toast(data.warning, true);
+    else toast(`Invitation sent to ${body.name}.`);
+    loadArtists();
+  });
+
+  loadArtists();
+}
+
+async function loadArtists() {
+  const tbody = $('#artist-rows');
+  if (!tbody) return;
+
+  const [{ data: artists, error }, { data: works }] = await Promise.all([
+    supabase
+      .from('profiles')
+      .select('id, display_name, must_change_password, created_at')
+      .eq('role', 'artist')
+      .order('display_name'),
+    supabase.from('artworks').select('artist_id, status'),
+  ]);
+  if (!tbody.isConnected) return;
+  if (error) return toast(error.message, true);
+
+  const count = (id, status) => (works ?? []).filter(w => w.artist_id === id && w.status === status).length;
+  const added = d => new Date(d).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+
+  $('#no-artists').hidden = artists.length > 0;
+  tbody.replaceChildren(
+    ...artists.map(a =>
+      el(
+        'tr',
+        {},
+        el('td', { textContent: a.display_name || '—' }),
+        el(
+          'td',
+          {},
+          el('span', {
+            className: `badge ${a.must_change_password ? 's-pending' : 's-published'}`,
+            textContent: a.must_change_password ? 'Invited' : 'Active',
+          }),
+        ),
+        el('td', { textContent: String(count(a.id, 'published')) }),
+        el('td', { textContent: String(count(a.id, 'pending')) }),
+        el('td', { textContent: added(a.created_at) }),
+      ),
+    ),
+  );
 }
 
 /* ================= start ================= */

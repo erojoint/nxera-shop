@@ -13,7 +13,7 @@
         </tr>
         <tr>
           <td style="padding:28px 36px 0;font-family:Arial,Helvetica,sans-serif;font-size:15px;line-height:1.6;color:#141414;">
-            <p style="margin:0 0 16px;">Hello,</p>
+            <p style="margin:0 0 16px;">{{ if .Data.display_name }}Hello {{ .Data.display_name }},{{ else }}Hello,{{ end }}</p>
             <p style="margin:0 0 16px;">You've been invited to the NXERA Artist Portal, where you can upload your artworks, add their details and prices, and submit them for our online shop.</p>
             <p style="margin:0 0 24px;">Click below to choose your password and activate your account.</p>
           </td>
