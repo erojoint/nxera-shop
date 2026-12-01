@@ -105,7 +105,7 @@ function card(w) {
 /* ----- grid ----- */
 
 function renderGrid() {
-  document.title = 'Shop · NXERA Art Gallery';
+  document.title = 'Collection · NXERA Art Gallery';
   show('tpl-grid');
 
   const withWorks = [...artists.values()]
