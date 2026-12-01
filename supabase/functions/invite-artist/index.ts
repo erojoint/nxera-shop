@@ -57,11 +57,13 @@ Deno.serve(async req => {
     });
     if (error) return json({ error: error.message }, 400);
 
-    // 4. Save the phone on the account (private: visible to you in Supabase, never in the shop)
+    // 4. Save the phone on the account (private: visible to you in Supabase, never in the shop).
+    //    Uses a database function on purpose: Supabase's user-update tool would also mark the
+    //    email as confirmed, which cancels the invite link.
     if (cleanPhone) {
-      const { error: phoneError } = await admin.auth.admin.updateUserById(data.user.id, {
-        phone: cleanPhone,
-        phone_confirm: true,
+      const { error: phoneError } = await admin.rpc('admin_set_phone', {
+        target_user: data.user.id,
+        new_phone: cleanPhone.replace(/^\+/, ''),
       });
       if (phoneError) {
         return json({ ok: true, warning: `Invitation sent, but the phone could not be saved: ${phoneError.message}` });
