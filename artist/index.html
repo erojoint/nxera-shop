@@ -20,6 +20,7 @@
     <nav id="nav" hidden>
       <button class="link" data-go="works">My artworks</button>
       <button class="link" data-go="profile">My profile</button>
+      <button class="link" data-go="review" id="nav-review" hidden>Review</button>
       <button class="link" data-go="artists" id="nav-artists" hidden>Artists</button>
       <button class="link" id="signout">Sign out</button>
     </nav>
@@ -194,6 +195,51 @@
       </div>
       <p id="no-artists" class="muted" hidden>No artists yet.</p>
     </section>
+  </template>
+
+  <template id="tpl-review">
+    <section>
+      <h1>Review artworks</h1>
+      <p class="muted">Approve submissions to put them in the shop, or send them back to the artist with a note.</p>
+      <div class="tabs" id="review-tabs">
+        <button type="button" data-filter="pending">Awaiting review <span></span></button>
+        <button type="button" data-filter="published">Live <span></span></button>
+        <button type="button" data-filter="sold">Sold <span></span></button>
+        <button type="button" data-filter="hidden">Withdrawn <span></span></button>
+        <button type="button" data-filter="all">All <span></span></button>
+      </div>
+      <div id="review-list" class="review-list"></div>
+      <p id="review-empty" class="muted" hidden>Nothing here right now.</p>
+    </section>
+  </template>
+
+  <template id="tpl-review-item">
+    <article class="review-item">
+      <div class="review-images"></div>
+      <div class="review-body">
+        <div class="review-head"><span class="badge"></span><span class="muted small when"></span></div>
+        <h3></h3>
+        <p class="by muted"></p>
+        <p class="meta"></p>
+        <p class="price"></p>
+        <p class="desc"></p>
+        <p class="notice note" hidden></p>
+        <details class="sale">
+          <summary></summary>
+          <div class="cols even">
+            <label>How buyers purchase
+              <select name="sale_mode">
+                <option value="inquiry">Inquiry (email the gallery)</option>
+                <option value="checkout">Checkout (payment link)</option>
+              </select>
+            </label>
+            <label>Stripe payment link <input name="payment_link" type="url" placeholder="https://buy.stripe.com/…"></label>
+          </div>
+          <button class="btn ghost" type="button" data-act="save-sale">Save sale settings</button>
+        </details>
+        <div class="actions review-actions"></div>
+      </div>
+    </article>
   </template>
 
   <script type="module" src="../js/artist.js"></script>

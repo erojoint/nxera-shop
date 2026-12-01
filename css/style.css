@@ -153,6 +153,39 @@ fieldset { border: 0; padding: 0; margin: 0 0 20px; min-width: 0; }
 .table tr:last-child td { border-bottom: 0; }
 #no-artists { margin-top: 12px; }
 
+/* ---------- admin: review ---------- */
+.tabs { display: flex; flex-wrap: wrap; gap: 8px; margin: 24px 0; }
+.tabs button {
+  padding: 8px 14px; border: 1px solid var(--line); border-radius: 999px; background: var(--surface);
+  font: 500 .8rem var(--sans); color: var(--ink); cursor: pointer;
+}
+.tabs button span { margin-left: 4px; color: var(--muted); }
+.tabs button.active { background: var(--ink); border-color: var(--ink); color: #fff; }
+.tabs button.active span { color: rgba(255, 255, 255, .7); }
+
+.review-list { display: grid; gap: 20px; }
+.review-item {
+  display: grid; grid-template-columns: 280px 1fr; gap: 24px; padding: 20px;
+  background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius);
+}
+.review-images { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; align-content: start; }
+.review-images a:first-child { grid-column: 1 / -1; }
+.review-images img { display: block; width: 100%; aspect-ratio: 1; object-fit: cover; background: var(--tint); }
+.review-images a:first-child img { aspect-ratio: auto; max-height: 320px; object-fit: contain; }
+.review-head { display: flex; align-items: center; gap: 12px; }
+.review-body h3 { margin: 10px 0 0; }
+.by { margin: 2px 0 8px; }
+.desc { white-space: pre-line; font-size: .92rem; max-height: 10em; overflow: auto; margin-top: 10px; }
+.desc:empty { display: none; }
+.note { margin: 12px 0 0; }
+.sale { margin-top: 16px; padding-top: 12px; border-top: 1px solid var(--line); }
+.sale summary { cursor: pointer; font-size: .85rem; color: var(--muted); }
+.sale[open] summary { margin-bottom: 14px; }
+.review-actions { margin-top: 18px; }
+@media (max-width: 760px) {
+  .review-item { grid-template-columns: 1fr; }
+}
+
 /* ---------- toast ---------- */
 #toast {
   position: fixed; left: 50%; bottom: 24px; z-index: 50; max-width: calc(100% - 32px);

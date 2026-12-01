@@ -1,7 +1,7 @@
 // js/artist.js
 // NXERA Artist Portal: sign in, password change, artworks and profile
 
-import { supabase, emailLink, linkType, thumbUrl, thumbPath, formatPrice, formatSize } from './client.js';
+import { supabase, emailLink, linkType, imageUrl, thumbUrl, thumbPath, formatPrice, formatSize } from './client.js';
 import { BUCKET } from './config.js';
 
 const app = document.getElementById('app');
@@ -92,8 +92,11 @@ async function route() {
   }
 
   nav.hidden = false;
-  document.getElementById('nav-artists').hidden = profile.role !== 'admin';
-  showWorks();
+  const isAdmin = profile.role === 'admin';
+  document.getElementById('nav-review').hidden = !isAdmin;
+  document.getElementById('nav-artists').hidden = !isAdmin;
+  if (isAdmin) showReview();
+  else showWorks();
 }
 
 // Only react to sign-out and reset links here; sign-in calls route() itself.
@@ -114,6 +117,7 @@ nav.addEventListener('click', e => {
   if (btn.dataset.go === 'works') return showWorks();
   if (btn.dataset.go === 'profile') return showProfile();
   if (btn.dataset.go === 'artists') return showArtists();
+  if (btn.dataset.go === 'review') return showReview();
 });
 
 async function signOut() {
@@ -222,8 +226,9 @@ async function showWorks() {
       thumb.textContent = 'No image';
     }
     const badge = card.querySelector('.badge');
-    badge.textContent = STATUS_LABEL[w.status] ?? w.status;
-    badge.classList.add(`s-${w.status}`);
+    const changesRequested = w.status === 'draft' && w.review_note;
+    badge.textContent = changesRequested ? 'Changes requested' : (STATUS_LABEL[w.status] ?? w.status);
+    badge.classList.add(changesRequested ? 's-pending' : `s-${w.status}`);
     card.querySelector('h3').textContent = w.title;
     card.querySelector('.meta').textContent = [w.year, w.medium, formatSize(w)].filter(Boolean).join(' · ');
     card.querySelector('.price').textContent = formatPrice(w.price, w.currency);
@@ -314,8 +319,12 @@ function showEditor(work) {
     sold: 'This artwork is sold. Please contact the gallery if anything needs to change.',
     hidden: 'Withdrawn from the shop. Submit it for review to bring it back.',
   };
-  if (work && notices[work.status]) {
-    $('#ed-notice').textContent = notices[work.status];
+  const notice =
+    work?.status === 'draft' && work.review_note
+      ? `Note from the gallery: ${work.review_note}`
+      : work && notices[work.status];
+  if (notice) {
+    $('#ed-notice').textContent = notice;
     $('#ed-notice').hidden = false;
   }
 
@@ -575,6 +584,152 @@ async function loadArtists() {
       ),
     ),
   );
+}
+
+/* ================= admin: review artworks ================= */
+
+let reviewFilter = 'pending';
+
+async function showReview(filter = reviewFilter, keepScroll = false) {
+  if (profile?.role !== 'admin') return showWorks();
+  reviewFilter = filter;
+  const y = window.scrollY;
+  show('tpl-review');
+  const list = $('#review-list');
+
+  const { data, error } = await supabase
+    .from('artworks')
+    .select('*, artist:profiles(display_name)')
+    .order('updated_at', { ascending: false });
+  if (!list.isConnected) return;
+  if (error) return toast(error.message, true);
+
+  const counts = { all: data.length };
+  for (const w of data) counts[w.status] = (counts[w.status] ?? 0) + 1;
+  for (const tab of $('#review-tabs').querySelectorAll('button')) {
+    tab.classList.toggle('active', tab.dataset.filter === filter);
+    tab.querySelector('span').textContent = counts[tab.dataset.filter] ?? 0;
+    tab.onclick = () => showReview(tab.dataset.filter);
+  }
+
+  const rows = filter === 'all' ? data : data.filter(w => w.status === filter);
+  $('#review-empty').hidden = rows.length > 0;
+  list.replaceChildren(...rows.map(reviewItem));
+  if (keepScroll) window.scrollTo(0, y);
+}
+
+async function updateArtwork(id, changes, message) {
+  const { error } = await supabase.from('artworks').update(changes).eq('id', id);
+  if (error) return toast(error.message, true);
+  toast(message);
+  showReview(reviewFilter, true);
+}
+
+function reviewItem(w) {
+  const item = document.getElementById('tpl-review-item').content.firstElementChild.cloneNode(true);
+  const q = sel => item.querySelector(sel);
+  const changesRequested = w.status === 'draft' && w.review_note;
+
+  // images: click opens the full-size photo
+  const imgs = q('.review-images');
+  if (w.images.length) {
+    imgs.append(
+      ...w.images.map(path =>
+        el(
+          'a',
+          { href: imageUrl(path), target: '_blank', rel: 'noopener', title: 'Open full size' },
+          el('img', { src: thumbUrl(path), alt: w.title, loading: 'lazy' }),
+        ),
+      ),
+    );
+  } else {
+    imgs.append(el('div', { className: 'thumb', textContent: 'No image' }));
+  }
+
+  const badge = q('.badge');
+  badge.textContent = changesRequested ? 'Changes requested' : (STATUS_LABEL[w.status] ?? w.status);
+  badge.classList.add(changesRequested ? 's-pending' : `s-${w.status}`);
+  q('.when').textContent = `Updated ${new Date(w.updated_at).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })}`;
+  q('h3').textContent = w.title;
+  q('.by').textContent = `by ${w.artist?.display_name || 'Unknown artist'}`;
+  q('.meta').textContent = [w.year, w.medium, formatSize(w)].filter(Boolean).join(' · ');
+  q('.price').textContent = formatPrice(w.price, w.currency);
+  q('.desc').textContent = w.description ?? '';
+  if (w.review_note) {
+    q('.note').textContent = `Note sent to the artist: ${w.review_note}`;
+    q('.note').hidden = false;
+  }
+
+  // sale settings
+  q('.sale summary').textContent = `Sale settings · ${w.sale_mode === 'checkout' ? 'Checkout' : 'Inquiry'}`;
+  const modeSel = q('select[name="sale_mode"]');
+  const linkInput = q('input[name="payment_link"]');
+  modeSel.value = w.sale_mode;
+  linkInput.value = w.payment_link ?? '';
+  q('[data-act="save-sale"]').onclick = () => {
+    const mode = modeSel.value;
+    const link = linkInput.value.trim();
+    if (mode === 'checkout' && !/^https:\/\/\S+$/.test(link)) {
+      return toast('For checkout, add the Stripe payment link (starting with https://).', true);
+    }
+    updateArtwork(w.id, { sale_mode: mode, payment_link: link || null }, 'Sale settings saved.');
+  };
+
+  // actions depend on the status
+  const act = (label, style, onClick) =>
+    el('button', { type: 'button', className: `btn ${style}`.trim(), textContent: label, onclick: onClick });
+  const actions = q('.review-actions');
+  const title = `“${w.title}”`;
+
+  switch (w.status) {
+    case 'pending':
+      actions.append(
+        act('Approve', '', () =>
+          updateArtwork(w.id, { status: 'published', review_note: null }, `${title} is now live in the shop.`),
+        ),
+        act('Send back to artist', 'ghost', () => {
+          const note = prompt('What should the artist change? They will see this note.', w.review_note ?? '');
+          if (note === null) return;
+          updateArtwork(w.id, { status: 'draft', review_note: note.trim() || null }, `${title} was sent back to the artist.`);
+        }),
+      );
+      break;
+    case 'published':
+      actions.append(
+        act('Mark as sold', '', () => {
+          if (confirm(`Mark ${title} as sold?`)) updateArtwork(w.id, { status: 'sold' }, `${title} is marked as sold.`);
+        }),
+        act('Unpublish', 'ghost', () => {
+          if (confirm(`Take ${title} out of the shop?`)) updateArtwork(w.id, { status: 'hidden' }, `${title} was unpublished.`);
+        }),
+      );
+      break;
+    case 'sold':
+      actions.append(
+        act('Mark as available', 'ghost', () => {
+          if (confirm(`Put ${title} back on sale?`)) updateArtwork(w.id, { status: 'published' }, `${title} is available again.`);
+        }),
+      );
+      break;
+    case 'hidden':
+      actions.append(
+        act('Publish', 'ghost', () => {
+          if (confirm(`Put ${title} back in the shop?`)) updateArtwork(w.id, { status: 'published', review_note: null }, `${title} is live again.`);
+        }),
+      );
+      break;
+    default: // draft
+      actions.append(
+        el('p', {
+          className: 'muted small',
+          textContent: changesRequested
+            ? 'Waiting for the artist to make changes and resubmit.'
+            : 'Draft: the artist hasn’t submitted this yet.',
+        }),
+      );
+  }
+
+  return item;
 }
 
 /* ================= start ================= */
