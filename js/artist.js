@@ -24,6 +24,7 @@ let user = null;
 let profile = null;
 let recovering = linkType === 'recovery'; // true after opening a password-reset link
 let routeSeq = 0;
+let signInNotice = ''; // message shown on the sign-in page (e.g. why an email link failed)
 
 /* ================= helpers ================= */
 
@@ -73,9 +74,10 @@ async function route() {
   const { data, error } = await supabase.from('profiles').select('*').eq('id', user.id).single();
   if (seq !== routeSeq) return;
   if (error) {
+    console.error('Profile load failed:', error);
+    signInNotice = `We could not load your account. Please contact the gallery. (${error.message})`;
     await supabase.auth.signOut();
-    toast('We could not load your account. Please contact the gallery.', true);
-    return;
+    return route();
   }
   profile = data;
 
@@ -123,6 +125,11 @@ async function signOut() {
 
 function showSignIn() {
   show('tpl-signin');
+  if (signInNotice) {
+    $('#signin-notice').textContent = signInNotice;
+    $('#signin-notice').hidden = false;
+    signInNotice = '';
+  }
   const f = $('#f-signin');
   $('#to-forgot').onclick = showForgot;
 
@@ -574,18 +581,23 @@ async function loadArtists() {
 
 async function start() {
   if (emailLink.tokenHash || emailLink.error) {
-    let failed = Boolean(emailLink.error);
+    let reason = emailLink.error ?? '';
     if (emailLink.tokenHash) {
       const { error } = await supabase.auth.verifyOtp({
         token_hash: emailLink.tokenHash,
         type: emailLink.type,
       });
-      failed = Boolean(error);
+      if (error) {
+        console.error('Email link failed:', error);
+        reason = error.message || 'unknown error';
+      }
     }
     history.replaceState(null, '', location.pathname); // clean the address bar
-    if (failed) {
+    if (reason) {
       recovering = false;
-      toast('This link has expired or was already used. Use “Forgot your password?” or ask the gallery for a new invitation.', true);
+      signInNotice =
+        'This link has expired or was already used. Use “Forgot your password?” or ask the gallery for a new invitation.' +
+        ` (${reason})`;
     }
   }
   route();
