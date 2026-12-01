@@ -66,7 +66,7 @@ async function load() {
       .select('id, artist_id, title, year, medium, height, width, depth, unit, description, price, currency, images, status, sale_mode, payment_link, created_at')
       .in('status', ['published', 'sold']) // never drafts, even for a signed-in artist or admin
       .order('created_at', { ascending: false }),
-    supabase.from('profiles').select('id, display_name, bio, website, instagram').eq('role', 'artist'),
+    supabase.from('artist_directory').select('id, display_name, bio'), // public info only
   ]);
   if (artworksRes.error || artistsRes.error) throw artworksRes.error ?? artistsRes.error;
   works = artworksRes.data;
@@ -251,14 +251,6 @@ function renderArtist(id) {
   linkTo($('#a-back'), {});
   $('#a-name').textContent = a.display_name;
   $('#a-bio').textContent = a.bio ?? '';
-
-  const links = $('#a-links');
-  if (a.website) {
-    links.append(el('a', { href: a.website, target: '_blank', rel: 'noopener', textContent: a.website.replace(/^https?:\/\/(www\.)?/, '').replace(/\/$/, '') }));
-  }
-  if (a.instagram) {
-    links.append(el('a', { href: `https://instagram.com/${encodeURIComponent(a.instagram)}`, target: '_blank', rel: 'noopener', textContent: `@${a.instagram}` }));
-  }
 
   const list = works
     .filter(w => w.artist_id === id)
