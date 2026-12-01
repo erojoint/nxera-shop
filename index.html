@@ -1,0 +1,121 @@
+<!-- index.html -->
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Shop · NXERA Art Gallery</title>
+  <meta name="description" content="Original artworks for sale by artists exhibiting with NXERA Art Gallery, New York.">
+  <link rel="icon" href="assets/nxera-logo.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;1,400&family=Inter:wght@400;500;600&display=swap">
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/shop.css">
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="https://www.nxeraartgallery.com">
+      <img src="assets/nxera-logo.png" alt="NXERA Art Gallery" width="72" height="45">
+      <span>Shop</span>
+    </a>
+    <nav>
+      <a class="link" href="./" data-home>All artworks</a>
+      <a class="link" href="https://www.nxeraartgallery.com">Gallery website</a>
+    </nav>
+  </header>
+
+  <main id="shop" class="shop">
+    <p class="loading">Loading artworks…</p>
+  </main>
+
+  <footer class="site-foot">
+    NXERA Art Gallery · New York · <a href="mailto:info@nxeraartgallery.com">info@nxeraartgallery.com</a>
+    <br><a href="artist/">Artist sign in</a>
+  </footer>
+
+  <!-- ============ VIEWS ============ -->
+
+  <template id="tpl-grid">
+    <section>
+      <header class="shop-head">
+        <h1>Shop</h1>
+        <p class="muted">Original works by artists exhibiting with NXERA Art Gallery.</p>
+      </header>
+      <div class="filters">
+        <label>Artist
+          <select id="f-artist"><option value="">All artists</option></select>
+        </label>
+        <label>Price
+          <select id="f-price">
+            <option value="">All prices</option>
+            <option value="0-1000">Under $1,000</option>
+            <option value="1000-5000">$1,000 – $5,000</option>
+            <option value="5000-">Over $5,000</option>
+          </select>
+        </label>
+        <label>Sort by
+          <select id="f-sort">
+            <option value="newest">Newest</option>
+            <option value="price-asc">Price: low to high</option>
+            <option value="price-desc">Price: high to low</option>
+          </select>
+        </label>
+        <label class="check"><input type="checkbox" id="f-sold"> Show sold works</label>
+      </div>
+      <p class="muted small" id="count"></p>
+      <div class="art-grid" id="grid"></div>
+      <p class="muted" id="empty" hidden>No artworks match these filters.</p>
+    </section>
+  </template>
+
+  <template id="tpl-card">
+    <a class="art-card">
+      <div class="art-img"></div>
+      <div class="art-info">
+        <p class="art-artist"></p>
+        <h3 class="art-title"></h3>
+        <p class="art-meta"></p>
+        <p class="art-price"></p>
+      </div>
+    </a>
+  </template>
+
+  <template id="tpl-detail">
+    <article>
+      <a class="link small" id="d-back" href="./">← Back to all artworks</a>
+      <div class="detail-grid">
+        <div class="detail-media">
+          <div class="detail-main"></div>
+          <div class="detail-thumbs" id="d-thumbs"></div>
+        </div>
+        <div class="detail-info">
+          <a class="art-artist" id="d-artist"></a>
+          <h1 id="d-title"></h1>
+          <p class="art-meta" id="d-meta"></p>
+          <p class="detail-price" id="d-price"></p>
+          <div class="detail-buttons" id="d-buttons"></div>
+          <p class="muted small">Questions about shipping, framing or payment plans? We're happy to help.</p>
+          <div class="detail-desc" id="d-desc"></div>
+        </div>
+      </div>
+    </article>
+  </template>
+
+  <template id="tpl-artist">
+    <section>
+      <a class="link small" id="a-back" href="./">← Back to all artworks</a>
+      <header class="artist-head">
+        <p class="eyebrow">Artist</p>
+        <h1 id="a-name"></h1>
+        <p class="artist-bio" id="a-bio"></p>
+        <p class="artist-links" id="a-links"></p>
+      </header>
+      <div class="art-grid" id="a-grid"></div>
+      <p class="muted" id="a-empty" hidden>No works available right now.</p>
+    </section>
+  </template>
+
+  <script type="module" src="js/shop.js"></script>
+</body>
+</html>

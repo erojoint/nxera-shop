@@ -1,0 +1,94 @@
+/* css/shop.css */
+/* NXERA public shop (builds on style.css) */
+
+:root { --red: #e0002a; }
+
+main.shop { max-width: 1240px; padding: 48px 24px 96px; }
+
+.shop-head { margin-bottom: 28px; }
+.shop-head h1, .artist-head h1 { font-size: 3rem; }
+.shop-head p { margin: 0; }
+.eyebrow { margin: 0 0 6px; font-size: .72rem; letter-spacing: .14em; text-transform: uppercase; color: var(--muted); }
+
+/* ---------- filters ---------- */
+.filters {
+  display: flex; flex-wrap: wrap; align-items: flex-end; gap: 16px 20px;
+  padding: 18px 0; margin-bottom: 18px; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line);
+}
+.filters label { margin: 0; min-width: 180px; }
+.filters .check {
+  display: flex; align-items: center; gap: 8px; min-width: 0; padding-bottom: 11px;
+  font-size: .9rem; letter-spacing: normal; text-transform: none; color: var(--ink); cursor: pointer;
+}
+.filters .check input { display: inline; width: auto; margin: 0; accent-color: var(--ink); }
+#count { margin: 0 0 22px; }
+
+/* ---------- artwork grid ---------- */
+.art-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 44px 28px; }
+.art-card { display: block; color: inherit; text-decoration: none; }
+.art-img {
+  aspect-ratio: 4 / 5; overflow: hidden; background: var(--tint); color: var(--muted); font-size: .8rem;
+  display: flex; align-items: center; justify-content: center;
+}
+.art-img img { display: block; width: 100%; height: 100%; object-fit: contain; transition: transform .5s ease; }
+.art-card:hover .art-img img, .art-card:focus-visible .art-img img { transform: scale(1.03); }
+.art-card:focus-visible { outline: 2px solid var(--ink); outline-offset: 4px; }
+.art-info { padding-top: 14px; }
+.art-artist {
+  display: inline-block; margin: 0 0 4px; font-size: .72rem; letter-spacing: .12em; text-transform: uppercase;
+  color: var(--muted); text-decoration: none;
+}
+a.art-artist:hover { color: var(--ink); }
+.art-title { margin: 0; font-family: var(--serif); font-size: 1.4rem; font-style: italic; font-weight: 400; line-height: 1.2; }
+.art-meta { margin: 4px 0 0; font-size: .85rem; color: var(--muted); }
+.art-price { margin: 8px 0 0; font-size: .95rem; font-weight: 500; }
+.sold { display: inline-flex; align-items: center; gap: 7px; font-weight: 400; color: var(--muted); }
+.sold::before { content: ''; width: 8px; height: 8px; border-radius: 50%; background: var(--red); }
+
+/* ---------- artwork page ---------- */
+.detail-grid {
+  display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); gap: 56px; align-items: start; margin-top: 22px;
+}
+.detail-main {
+  display: flex; align-items: center; justify-content: center; min-height: 320px;
+  background: var(--tint); color: var(--muted);
+}
+.detail-main img { display: block; max-width: 100%; max-height: 78vh; object-fit: contain; }
+.detail-thumbs { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+.detail-thumbs button {
+  width: 72px; height: 72px; padding: 0; border: 1px solid var(--line); background: var(--tint);
+  cursor: pointer; opacity: .55; transition: opacity .15s;
+}
+.detail-thumbs button:hover, .detail-thumbs button.active { opacity: 1; border-color: var(--ink); }
+.detail-thumbs img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.detail-info { position: sticky; top: 110px; }
+.detail-info h1 { margin: 6px 0 8px; font-size: 2.5rem; font-style: italic; font-weight: 400; }
+.detail-price { margin: 24px 0 18px; font-size: 1.35rem; }
+.detail-buttons { display: flex; flex-direction: column; gap: 10px; margin-bottom: 14px; }
+.detail-buttons .btn { width: 100%; padding: 15px 20px; }
+.detail-desc { margin-top: 28px; padding-top: 24px; border-top: 1px solid var(--line); line-height: 1.75; white-space: pre-line; }
+.detail-desc:empty { display: none; }
+
+/* ---------- artist page ---------- */
+.artist-head { max-width: 760px; margin: 22px 0 44px; }
+.artist-bio { line-height: 1.75; white-space: pre-line; }
+.artist-links { display: flex; flex-wrap: wrap; gap: 8px 20px; }
+
+@media (max-width: 860px) {
+  .detail-grid { grid-template-columns: 1fr; gap: 28px; }
+  .detail-info { position: static; }
+  .shop-head h1, .artist-head h1 { font-size: 2.3rem; }
+  .detail-info h1 { font-size: 2rem; }
+}
+@media (max-width: 520px) {
+  main.shop { padding: 32px 16px 72px; }
+  .art-grid { grid-template-columns: 1fr 1fr; gap: 32px 14px; }
+  .art-title { font-size: 1.1rem; }
+  .filters label { flex: 1 1 calc(50% - 10px); min-width: 0; }
+}
+
+/* ---------- embedded in Squarespace (?embed=1) ---------- */
+body.embed { background: transparent; }
+body.embed .topbar, body.embed .site-foot { display: none; }
+body.embed main.shop { padding: 8px 0 40px; }
+body.embed .detail-info { top: 20px; }
